@@ -84,7 +84,7 @@ ssh developer@10.10.20.181
 Once logged in, verify the software release and platform:
 ```bash
 show version | include Software|processor
-# You should receive output similar to: Cisco IOS XE Software, Version 17.15.01
+# You should receive output similar to: Cisco IOS XE Software, Version 26.2.01
 # cisco C9000V (or C8000V) (virtual) processor with 3816432K/3072K bytes of memory.
 ```
 
