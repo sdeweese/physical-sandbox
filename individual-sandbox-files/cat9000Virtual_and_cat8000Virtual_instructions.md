@@ -1,11 +1,12 @@
 ## 📑 Table of Contents
+- [Overview](#overview)
 - [Topology and Access Matrix](#topology-and-access-matrix)
   - [Connecting via DevNet AnyConnect VPN (If Required)](#connecting-via-devnet-anyconnect-vpn-if-required)
 - [Step 0: Pre-Flight Verification and Programmability Prerequisites](#step-0-pre-flight-verification-and-programmability-prerequisites)
   - [A. Log in to Device CLI and Check Version](#a-log-in-to-device-cli-and-check-version)
   - [B. Verify NETCONF and RESTCONF Configuration](#b-verify-netconf-and-restconf-configuration)
   - [C. Enabling NETCONF and RESTCONF (Prerequisites / Fallback Config)](#c-enabling-netconf-and-restconf-prerequisites--fallback-config)
-- [Step-by-Step Getting Started (In-Sandbox Execution)](#step-by-step-getting-started-in-sandbox-execution)
+- [Step-by-Step Getting Started (Local Machine Execution)](#step-by-step-getting-started-local-machine-execution)
   - [Step 1: Access Tools to Work with Your Sandbox](#step-1-access-tools-to-work-with-your-sandbox)
   - [Step 2: Query RESTCONF with Cisco Native YANG Models and OpenAPI Swagger](#step-2-query-restconf-with-cisco-native-yang-models-and-openapi-swagger)
     - [Part A: Quick cURL Smoke Test](#part-a-quick-curl-smoke-test)
@@ -17,56 +18,50 @@
 
 ---
 
+# Overview
+
+This reservation provides a single VM: one Cisco Catalyst virtual device (**C9000V** or **C8000V**).  
+Use your local machine terminal (or IDE terminal) to connect to the device.
+
+- Device IP: `10.10.20.191`
+- Credentials: `developer` / `C1sco12345`
+- Enabled services: SSH (`22`), NETCONF (`830`), HTTPS (`443`)
+
+---
+
 # Topology and Access Matrix
 
-Each reservable sandbox provides a dedicated pod consisting of an in-sandbox Linux Developer Workstation and your selected virtual Cisco IOS XE device:
+Each reservable sandbox provides a single virtual Cisco IOS XE device (C9000V or C8000V):
 
 ```text
-┌────────────────────────────────────────────────────────────────────────┐
-│                   In-Sandbox Developer Workstation                     │
-│  • Web Terminal & Web VS Code: http://10.10.20.181:8080                │
-│  • Jump Host: 10.10.20.181 (developer / C1sco12345)                    │
-│  • Pre-installed: Python, ncclient, Requests, Ansible, Terraform       │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │ Management Subnet (198.18.1.0/24)
-                                    ▼
-       ┌─────────────────────────────────────────────────────────┐
-       │   Cisco Catalyst Virtual Device (C9000V or C8000V)      │
-       │   Target Management IP: 10.10.20.181                    │
-       │   Credentials: developer / C1sco12345                   │
-       │   Enabled Services: SSH (22), NETCONF (830), HTTPS (443)│
-       └─────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│ Cisco Catalyst Virtual Device (C9000V or C8000V)       │
+│ • Target Management IP: 10.10.20.191                   │
+│ • Credentials: developer / C1sco12345                  │
+│ • Enabled Services: SSH (22), NETCONF (830), HTTPS (443)│
+└─────────────────────────────────────────────────────────┘
 ```
 
 > 📌 **Important — Check Your Active Reservation:**  
-> The IP addresses (`10.10.20.181`, `10.10.20.181`) and credentials (`developer` / `C1sco12345`) listed below reflect the standard internal pod defaults. Always verify the **Credentials & Details** panel on your active DevNet Sandbox reservation page for your specific assigned VPN endpoints, dynamic IP mappings, or password assignments.
+> The IP address (`10.10.20.191`) and credentials (`developer` / `C1sco12345`) listed below reflect the expected defaults. Always verify the **Credentials & Details** panel on your active DevNet Sandbox reservation page for your specific assigned VPN endpoints, dynamic IP mappings, or password assignments.
 
 | Resource / Tool | Access Method | Target Endpoint | Default Credentials |
 | :--- | :--- | :--- | :--- |
-| **Developer Workstation (Web UI)** | Browser (VS Code / Web Terminal) | `http://10.10.20.181:8080` | `developer` / `C1sco12345` |
-| **Developer Workstation (SSH)** | Terminal / SSH | `10.10.20.181:22` | `developer` / `C1sco12345` |
-| **Virtual Device (C9000V or C8000V)** | SSH / NETCONF / RESTCONF | `10.10.20.181` (Ports: `22`, `830`, `443`) | `developer` / `C1sco12345` |
+| **Virtual Device (C9000V or C8000V)** | SSH / NETCONF / RESTCONF | `10.10.20.191` (Ports: `22`, `830`, `443`) | `developer` / `C1sco12345` |
 
 ---
 
 ### Connecting via DevNet AnyConnect VPN (If Required)
 
-Depending on how you choose to interact with your sandbox, you can connect directly in your browser or from your local workstation:
+Use your local machine or IDE terminal to connect to the sandbox device:
 
-1. **Option A: In-Browser Access (No VPN Required):**
-   * Use the embedded Web Terminal or Web VS Code at `http://10.10.20.181:8080`.
-   * All automation tools and connectivity are self-contained inside the sandbox.
-
-2. **Option B: Local Machine / IDE Access (AnyConnect VPN Required):**
-   * If you wish to run automation scripts, Terraform, or Ansible directly from your own laptop or IDE:
-     1. Open **Cisco Secure Client** (formerly Cisco AnyConnect).
-     2. Enter the **VPN Server Address** provided in the **VPN Access** panel of your active DevNet Sandbox reservation (e.g., `vpn.devnetsandbox.cisco.com` or your assigned gateway IP/port).
-     3. Authenticate using the **VPN Username** and **VPN Password** listed under your active reservation credentials.
-     4. Once the VPN connection establishes, verify network reachability from your local terminal:
-        ```bash
-        ping 10.10.20.181   # Developer Workstation
-        ping 10.10.20.181    # Catalyst Virtual Device (C9000V or C8000V)
-        ```
+1. Open **Cisco Secure Client** (formerly Cisco AnyConnect).
+2. Enter the **VPN Server Address** provided in the **VPN Access** panel of your active DevNet Sandbox reservation (e.g., `vpn.devnetsandbox.cisco.com` or your assigned gateway IP/port).
+3. Authenticate using the **VPN Username** and **VPN Password** listed under your active reservation credentials.
+4. Once the VPN connection establishes, verify network reachability from your local terminal:
+   ```bash
+   ping 10.10.20.191   # Catalyst Virtual Device (C9000V or C8000V)
+   ```
 
 ---
 
@@ -74,10 +69,10 @@ Depending on how you choose to interact with your sandbox, you can connect direc
 
 Before running automation scripts or API calls, start with familiar CLI commands to verify that your virtual device is online, running the expected software version, and has the required programmatic services enabled.
 ### A. Log in to Device CLI and Check Version
-From the Developer Workstation terminal, SSH into your target device:
+From your local terminal, SSH into your target device:
 
 ```bash
-ssh developer@10.10.20.181
+ssh developer@10.10.20.191
 # Enter password: C1sco12345
 ```
 
@@ -135,12 +130,12 @@ end
 write memory
 ```
 
-Type `exit` to return to the Developer Workstation terminal.
+Type `exit` to return to your local terminal.
 
 
 ---
 
-# Step-by-Step Getting Started (In-Sandbox Execution)
+# Step-by-Step Getting Started (Local Machine Execution)
 
 ---
 
@@ -165,7 +160,7 @@ Before writing Python scripts, perform a quick cURL check directly in the termin
 ```bash
 curl -k -s -u developer:C1sco12345 \
   -H "Accept: application/yang-data+json" \
-  https://10.10.20.181/restconf/data/Cisco-IOS-XE-native:native/hostname
+  https://10.10.20.191/restconf/data/Cisco-IOS-XE-native:native/hostname
 ```
 
 *(Note: `-k` bypasses self-signed sandbox certificates, and `-H "Accept: application/yang-data+json"` requests native YANG JSON).*
@@ -190,7 +185,7 @@ Once the cURL test confirms connectivity, use Python to programmatically query a
    # Disable SSL certificate warnings for local self-signed sandbox certificates
    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-   HOST = "10.10.20.181"
+   HOST = "10.10.20.191"
    USER = "developer"
    PASS = "C1sco12345"
 
@@ -238,7 +233,7 @@ Once the cURL test confirms connectivity, use Python to programmatically query a
    from ncclient import manager
    import xml.dom.minidom
 
-   HOST = "10.10.20.181"
+   HOST = "10.10.20.191"
    PORT = 830
    USER = "developer"
    PASS = "C1sco12345"
@@ -305,7 +300,7 @@ In this sandbox, we use the official **[Cisco IOS XE Terraform Provider (`CiscoD
 
    provider "iosxe" {
      # Connects via NETCONF over SSH (Port 830)
-     host     = "10.10.20.181"
+     host     = "10.10.20.191"
      username = "developer"
      password = "C1sco12345"
    }
@@ -344,7 +339,7 @@ In this sandbox, we use the official **[Cisco IOS XE Terraform Provider (`CiscoD
    all:
      hosts:
        target_device:
-         ansible_host: 10.10.20.181
+         ansible_host: 10.10.20.191
          ansible_user: developer
          ansible_password: C1sco12345
          ansible_network_os: cisco.ios.ios
