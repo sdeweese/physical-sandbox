@@ -35,9 +35,9 @@ Each reservable sandbox provides a single virtual Cisco IOS XE device (C9000V or
 
 ```text
 ┌─────────────────────────────────────────────────────────┐
-│ Cisco Catalyst Virtual Device (C9000V or C8000V)       │
-│ • Target Management IP: 10.10.20.191                   │
-│ • Credentials: developer / C1sco12345                  │
+│ Cisco Catalyst Virtual Device (C9000V or C8000V)        │
+│ • Target Management IP: 10.10.20.191                    │
+│ • Credentials: developer / C1sco12345                   │
 │ • Enabled Services: SSH (22), NETCONF (830), HTTPS (443)│
 └─────────────────────────────────────────────────────────┘
 ```
